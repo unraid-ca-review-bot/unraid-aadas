@@ -230,8 +230,8 @@ echo $out ?: "(no output)\n";
 # AADAS: report what the boot step did (once per boot) and warn if the installed disks do not match the configured set.
 B=/boot/config/aadas
 N=/usr/local/emhttp/webGui/scripts/notify
-if [ -f $B/last_boot ] && [ ! -f /var/tmp/aadas_boot_reported ]; then
-  touch /var/tmp/aadas_boot_reported
+if [ -f $B/last_boot ] && [ ! -f /run/aadas/boot_reported ]; then
+  mkdir -p /run/aadas && touch /run/aadas/boot_reported
   R=$(grep -oP '^result=\K.*' $B/last_boot); T=$(grep -oP '^target=\K.*' $B/last_boot); W=$(grep -oP '^reason=\K.*' $B/last_boot)
   case "$R" in
     applied)   $N -e "AADAS" -s "Disk set '$T' applied" -d "$W" -i "normal" -l "/Utilities/AADAS" ;;
@@ -262,8 +262,9 @@ timeout 30 bash /boot/config/aadas/aadas.sh stopped >/dev/null 2>&1 || true
 # 2. After a set was applied at boot: rebuild the Samba config of the "Custom SMB Shares" plugin.
 #    That plugin writes its config when it is installed, before the boot step swaps its share list, and its own
 #    array-start handler is not run (event/started is not executable in 2026.07.12a). So it would keep the old set's exports.
-B=/boot/config/aadas; export L=/usr/local/emhttp/plugins/custom.smb.shares/include/lib.php; M=/var/tmp/aadas_smb_rebuilt
-S=/etc/samba/smb-shares.conf; G=/var/tmp/aadas_started_gen
+B=/boot/config/aadas; export L=/usr/local/emhttp/plugins/custom.smb.shares/include/lib.php; M=/run/aadas/smb_rebuilt
+S=/etc/samba/smb-shares.conf; G=/run/aadas/started_gen
+mkdir -p /run/aadas
 gen="$(date +%s%N)-$$"; echo "$gen" > "$G"   # newest array start wins (see smb_reload)
 echo "$(date '+%F %T') array start: hook entered (smb-shares.conf $(stat -c %y "$S" 2>/dev/null || echo missing))" >> "$B/aadas.log"
 # HEURISTIC, not a guarantee: there is no "shares published" signal and the order of event/started vs. emhttpd writing

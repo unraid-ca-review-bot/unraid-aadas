@@ -2,8 +2,8 @@
 # AADAS: report what the boot step did (once per boot) and warn if the installed disks do not match the configured set.
 B=/boot/config/aadas
 N=/usr/local/emhttp/webGui/scripts/notify
-if [ -f $B/last_boot ] && [ ! -f /var/tmp/aadas_boot_reported ]; then
-  touch /var/tmp/aadas_boot_reported
+if [ -f $B/last_boot ] && [ ! -f /run/aadas/boot_reported ]; then
+  mkdir -p /run/aadas && touch /run/aadas/boot_reported
   R=$(grep -oP '^result=\K.*' $B/last_boot); T=$(grep -oP '^target=\K.*' $B/last_boot); W=$(grep -oP '^reason=\K.*' $B/last_boot)
   case "$R" in
     applied)   $N -e "AADAS" -s "Disk set '$T' applied" -d "$W" -i "normal" -l "/Utilities/AADAS" ;;
